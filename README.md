@@ -1,5 +1,10 @@
-# back-watch-docs
-!!這裡是存放各種文件的地方!!
+# back-watch
+
+|儲存庫 (repositories)|說明|
+|:---|---:|
+|back-watch-docs|文件存放區|
+|back-watch-APP|APP 專案|
+
 
 <br>
 
