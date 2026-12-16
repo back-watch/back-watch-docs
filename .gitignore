@@ -1,0 +1,15 @@
+.env
+**/__pycache__/
+*.py[cod]
+*$py.class
+.claude/settings.local.json
+CLAUDE.local.md
+AGENTS.md
+CLAUDE.md
+.codex/
+docs/progress.md
+.claude/
+scripts/harness/
+scripts/
+logs/
+db.sqlite3
