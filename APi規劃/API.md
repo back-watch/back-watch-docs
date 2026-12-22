@@ -1,6 +1,131 @@
+# 隨行之眼 API 清單
+
+建議初版，待組內確認
+
+- 7 組 • 共 49 支 • P1 30 支
+- 技術：Django REST Framework + JWT
+- 路徑前綴一律為 `/api/v1`（聯絡人網頁 `/r/{token}` 除外）
+
+|圖例|說明|
+|:---|---|
+|GET|查詢|
+|POST|新增／動作|
+|PATCH|修改|
+|DELETE|刪除|
+|P1|第一版必做|
+|P2|有時間再做|
+|待定|待開會決定|
+
+> 後方即時畫面、出現在手機與樹莓派之間處理，沒有後端 API
+
+<br>
+
 # 1. 帳號與登入
 
-||||
-|:---|---|---:|
-|POST|/auth/register|註冊帳號|
-|POST|
+6 支 | P1 4 支
+
+|方法|路徑|說明|優先級|
+|:---|---|---|:---:|
+|POST|/auth/register|註冊帳號|P1|
+|POST|/auth/login|登入，取得 token|P1|
+|POST|/auth/refresh|換新的 access token|P1|
+|POST|/auth/logout|登出|P1|
+|POST|/auth/password/forgot|忘記密碼|P2|
+|POST|/auth/password/reset|重設密碼|P2|
+
+<br>
+
+# 2. 個人資料與緊急聯絡人
+
+9 支 | P1 6 支 | App 畫面 f
+
+|方法|路徑|說明|優先級|
+|:---|---|---|:---:|
+|GET, PATCH|/me|查看／修改自己的資料|P1|
+|POST|/me/push-tokens|登記推播代碼|P1|
+|POST|/me/deletion-request|申請註銷帳號|P2|
+|GET, PUT|/me/health|健康資訊（待決策）|待定|
+|GET|/me/contacts|列出緊急聯絡人|P1|
+|POST|/me/contacts|新增，超過 3 位回 409|P1|
+|PATCH, DELETE|/me/contacts/{id}|修改／刪除聯絡人|P1|
+|POST|/me/contacts/{id}/invite|邀請聯絡人確認|P1|
+|POST|/me/contacts/{id}/test|發送測試通知|P2|
+
+<br>
+
+# 3. 穿戴裝置與狀態回報
+
+4 支 | P1 3 支 | 由 App 代為回報
+
+|方法|路徑|說明|優先級|
+|:---|---|---|:---:|
+|POST|/me/devices|用序號綁定裝置|P1|
+|GET|/me/devices|列出已綁定裝置|P1|
+|DELETE|/me/devices/{id}|解除綁定|P2|
+|POST|/me/devices/{id}/status|回報電量、連線狀態|P1|
+
+<br>
+
+# 4. SOS 求救
+
+7 支 | P1 4 支 | App 畫面 e
+
+|方法|路徑|說明|優先級|
+|:---|---|---|:---:|
+|POST|/sos|建立求救並通知全部聯絡人|P1|
+|POST|/sos/{id}/media|上傳影像片段|P1|
+|POST|/sos/{id}/locations|持續更新位置|P2|
+|POST|/sos/{id}/resolve|回報平安，結束求救|P1|
+|POST|/sos/{id}/call-110|記錄已撥打 110|P2|
+|GET|/sos/{id}|求救與每人送達狀態|P1|
+|GET|/me/sos|求救歷史|P2|
+
+<br>
+
+# 5. 聯絡人接收端
+
+5 支 | P1 4 支 | 網頁連結，不用登入
+
+|方法|路徑|說明|優先級|
+|:---|---|---|:---:|
+|GET|/r/{token}|聯絡人網頁：地圖、影像、回報|P1|
+|GET|/receiver/{token}|網頁資料（定時更新位置）|P1|
+|POST|/receiver/{token}/ack|按「我知道了」|P1|
+|POST|/invitations/{token}/accept|同意成為聯絡人|P1|
+|POST|/webhooks/sms、/line|簡訊／LINE 回報送達|P2|
+
+<br>
+
+# 6. 客服回饋與使用統計
+
+3 支 | P1 1 支
+
+|方法|路徑|說明|優先級|
+|:---|---|---|:---:|
+|POST|/feedback|送出問題回饋|P1|
+|GET|/me/feedback|查看回饋與客服回覆|P2|
+|POST|/analytics/events|批次上傳使用事件|P2|
+
+<br>
+
+# 7. 管理後台
+
+15 支 | P1 8 支 | 依角色權限限制
+
+|方法|路徑|說明|優先級|
+|:---|---|---|:---:|
+|GET|/admin/users|查詢使用者|P1|
+|GET|/admin/users/{id}|單一使用者（電話遮罩）|P1|
+|POST|/admin/users/{id}/suspend、/reactivate|停用／恢復帳號|P1|
+|GET, POST|/admin/deletion-requests|處理註銷申請|P2|
+|GET, POST, PATCH|/admin/staff|管理員帳號與角色|P1|
+|GET|/admin/devices|裝置清單、低電量、失聯|P1|
+|GET|/admin/devices/{id}/status-logs|裝置狀態歷程|P2|
+|GET|/admin/sos|求救事件與通知狀態|P1|
+|POST|/admin/notifications/{id}/retry|重送失敗通知|P2|
+|GET|/admin/stats/overview|在線、活躍人數、求救次數|P2|
+|GET|/admin/stats/usage|常用時段、功能使用次數|P2|
+|GET, PATCH|/admin/feedback|回饋清單、改處理狀態|P1|
+|POST|/admin/feedback/{id}/replies|回覆使用者|P1|
+|GET|/admin/audit-logs|操作與系統紀錄|P2|
+|GET, PATCH|/admin/alerts|異常提醒、標記處理|P2|
