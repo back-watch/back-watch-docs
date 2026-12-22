@@ -12,11 +12,13 @@
 |POST|新增／動作|
 |PATCH|修改|
 |DELETE|刪除|
+|WS|WebSocket 連線（即時雙向傳輸）|
 |P1|第一版必做|
 |P2|有時間再做|
-|待定|待開會決定|
 
-> 後方即時畫面、出現在手機與樹莓派之間處理，沒有後端 API
+> 後方即時畫面、出現紀錄只在手機與樹莓派之間處理，沒有後端 API
+>
+> 樹莓派與手機連線：藍牙與熱點都會使用，不經過後端
 
 <br>
 
@@ -44,9 +46,9 @@
 |GET, PATCH|/me|查看／修改自己的資料|P1|
 |POST|/me/push-tokens|登記推播代碼|P1|
 |POST|/me/deletion-request|申請註銷帳號|P2|
-|GET, PUT|/me/health|健康資訊（待決策）|待定|
+|GET, PUT|/me/health|健康資訊（血型、病史、過敏）|P2|
 |GET|/me/contacts|列出緊急聯絡人|P1|
-|POST|/me/contacts|新增，超過 3 位回 409|P1|
+|POST|/me/contacts|新增，超過 5 位回 409|P1|
 |PATCH, DELETE|/me/contacts/{id}|修改／刪除聯絡人|P1|
 |POST|/me/contacts/{id}/invite|邀請聯絡人確認|P1|
 |POST|/me/contacts/{id}/test|發送測試通知|P2|
@@ -55,14 +57,13 @@
 
 # 3. 穿戴裝置與狀態回報
 
-4 支 | P1 3 支 | 由 App 代為回報
+3 支 | P1 2 支
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
 |POST|/me/devices|用序號綁定裝置|P1|
 |GET|/me/devices|列出已綁定裝置|P1|
 |DELETE|/me/devices/{id}|解除綁定|P2|
-|POST|/me/devices/{id}/status|回報電量、連線狀態|P1|
 
 <br>
 
@@ -84,7 +85,7 @@
 
 # 5. 聯絡人接收端
 
-5 支 | P1 4 支 | 網頁連結，不用登入
+5 支 | P1 5 支 | 網頁連結，不用登入
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
@@ -92,19 +93,20 @@
 |GET|/receiver/{token}|網頁資料（定時更新位置）|P1|
 |POST|/receiver/{token}/ack|按「我知道了」|P1|
 |POST|/invitations/{token}/accept|同意成為聯絡人|P1|
-|POST|/webhooks/sms、/line|簡訊／LINE 回報送達|P2|
+|WS|/ws|WebSocket，處理即時資料|P1|
 
 <br>
 
 # 6. 客服回饋與使用統計
 
-3 支 | P1 1 支
+4 支 | P1 1 支
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
 |POST|/feedback|送出問題回饋|P1|
 |GET|/me/feedback|查看回饋與客服回覆|P2|
 |POST|/analytics/events|批次上傳使用事件|P2|
+|POST|/me/devices/{id}/status-logs|上傳裝置狀態歷程|P2|
 
 <br>
 
@@ -119,7 +121,7 @@
 |POST|/admin/users/{id}/suspend、/reactivate|停用／恢復帳號|P1|
 |GET, POST|/admin/deletion-requests|處理註銷申請|P2|
 |GET, POST, PATCH|/admin/staff|管理員帳號與角色|P1|
-|GET|/admin/devices|裝置清單、低電量、失聯|P1|
+|GET|/admin/devices|裝置清單|P1|
 |GET|/admin/devices/{id}/status-logs|裝置狀態歷程|P2|
 |GET|/admin/sos|求救事件與通知狀態|P1|
 |POST|/admin/notifications/{id}/retry|重送失敗通知|P2|
