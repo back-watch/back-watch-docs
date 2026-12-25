@@ -2,9 +2,21 @@
 
 建議初版，待組內確認
 
-- 7 組 • 共 49 支 • P1 30 支
+- 7 組 • 共 50 支 • P1 31 支
 - 技術：Django REST Framework + JWT
 - 路徑前綴一律為 `/api/v1`（聯絡人網頁 `/r/{token}` 除外）
+- 推播：只做 App（Android），使用 **FCM**；一個帳號可綁定多個 token（多台裝置），與 `/me/devices` 的 RPI 裝置無關
+
+<br>
+
+## 推播流程
+
+1. App 登入取得 JWT（內含本次登入的 session id）
+2. App 啟動 → Firebase SDK 取得 FCM token
+3. `POST /me/push-tokens` 登記，後端以 token upsert，並綁定當前登入 session
+4. 後端發送通知（SOS、測試通知）時，向該 user 的**所有 token** 以 FCM Admin SDK 發送
+5. 登出 `POST /auth/logout` 時，後端自動清除本次登入 session 對應的推播 token（只刪這支手機，其他裝置不受影響）
+6. FCM 回傳 token 失效（`NotRegistered`）時，後端自動刪除該筆 token
 
 |圖例|說明|
 |:---|---|
@@ -31,7 +43,7 @@
 |POST|/auth/register|註冊帳號|P1|
 |POST|/auth/login|登入，取得 token|P1|
 |POST|/auth/refresh|換新的 access token|P1|
-|POST|/auth/logout|登出|P1|
+|POST|/auth/logout|登出，同時清除本次登入裝置的推播 token|P1|
 |POST|/auth/password/forgot|忘記密碼|P2|
 |POST|/auth/password/reset|重設密碼|P2|
 
@@ -39,12 +51,13 @@
 
 # 2. 個人資料與緊急聯絡人
 
-9 支 | P1 6 支 | App 畫面 f
+10 支 | P1 7 支 | App 畫面 f
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
 |GET, PATCH|/me|查看／修改自己的資料|P1|
-|POST|/me/push-tokens|登記推播代碼|P1|
+|GET|/me/push-tokens|列出推播 token（不含 token 本體）|P1|
+|POST|/me/push-tokens|登記 FCM 推播 token（以 token upsert，綁定登入 session；回應含 id）|P1|
 |POST|/me/deletion-request|申請註銷帳號|P2|
 |GET, PUT|/me/health|健康資訊（血型、病史、過敏）|P2|
 |GET|/me/contacts|列出緊急聯絡人|P1|
