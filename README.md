@@ -4,18 +4,19 @@
 |:---|---:|
 |back-watch-docs|文件存放區|
 |back-watch-APP|APP 專案|
-
+|back-watch-service|後端伺服器&後台|
+|back-watch-program|存放各code 的地方，例如rpi要用的code、腳本|
 
 <br>
 
 # git commit 提交慣例
-## commit: ```[前綴]: [修改內容]```
+## commit: ```[type]: [提交內容]```
 
 e.x.: <br>
 feat: 新增CRUD <br>
 refactor: XX function 改為 lambda 表示
 
-> ### 前綴表
+> ### type表
 >
 > • feat: 新增或修改新功能（Feature）。
 >
@@ -36,4 +37,4 @@ refactor: XX function 改為 lambda 表示
 <br>
 
 # github push
-程式碼push 到遠端儲存庫，```嚴禁推到main 分支```，請新增新分支，名稱:```學號/功能```，例: 113460xx/test。如果有使用agent，請不要把agent 的相關檔案推上去。例如: AGENTS.md
+程式碼push 到遠端儲存庫，```嚴禁推到main 分支```，請新增新分支，名稱:```<type>/<功能>```，例: feat/新增CRUD。
