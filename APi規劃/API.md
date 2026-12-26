@@ -2,7 +2,7 @@
 
 建議初版，待組內確認
 
-- 7 組 • 共 50 支 • P1 31 支
+- 7 組 • 共 50 支 • P1 33 支
 - 技術：Django REST Framework + JWT
 - 路徑前綴一律為 `/api/v1`（聯絡人網頁 `/r/{token}` 除外）
 - 推播：只做 App（Android），使用 **FCM**；一個帳號可綁定多個 token（多台裝置），與 `/me/devices` 的 RPI 裝置無關
@@ -52,14 +52,14 @@
 
 # 2. 個人資料與緊急聯絡人
 
-10 支 | P1 7 支 | App 畫面 f
+10 支 | P1 8 支 | App 畫面 f
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
 |GET, PATCH|/me|查看／修改自己的資料|P1|
 |GET|/me/push-tokens|列出推播 token（不含 token 本體）|P1|
 |POST|/me/push-tokens|登記 FCM 推播 token（以 token upsert，綁定登入 session；回應含 id）|P1|
-|POST|/me/deletion-request|申請註銷帳號|P2|
+|POST|/me/deletion-request|申請註銷帳號|P1|
 |GET, PUT|/me/health|健康資訊（血型、病史、過敏）|P2|
 |GET|/me/contacts|列出緊急聯絡人|P1|
 |POST|/me/contacts|以電話搜尋註冊使用者新增（超出即回 409）|P1|
@@ -126,14 +126,14 @@
 
 # 7. 管理後台
 
-15 支 | P1 8 支 | 依角色權限限制
+15 支 | P1 9 支 | 依角色權限限制
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
 |GET|/admin/users|查詢使用者|P1|
 |GET|/admin/users/{id}|單一使用者（電話遮罩）|P1|
 |POST|/admin/users/{id}/suspend、/reactivate|停用／恢復帳號|P1|
-|GET, POST|/admin/deletion-requests|處理註銷申請|P2|
+|GET, POST|/admin/deletion-requests|處理註銷申請|P1|
 |GET, POST, PATCH|/admin/staff|管理員帳號與角色|P1|
 |GET|/admin/devices|裝置清單|P1|
 |GET|/admin/devices/{id}/status-logs|裝置狀態歷程|P2|
