@@ -80,7 +80,7 @@
 |POST|/me/contacts|以電話搜尋註冊使用者新增（超過 5 位回 409）|P1|
 |PATCH, DELETE|/me/contacts/{id}|修改／刪除聯絡人|P1|
 |POST|/me/contacts/{id}/invite|發送邀請推播（FCM），等對方同意（效期 7 天，過期需重發）|P1|
-|POST|/me/contacts/{id}/test|發送測試通知|P2|
+|POST|/me/contacts/{id}/test|發送測試通知（限已同意的聯絡人，否則 403）|P2|
 
 <br>
 
@@ -103,8 +103,8 @@
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
-|POST|/sos|建立求救並通知全部「已同意」的聯絡人|P1|
-|POST|/sos/{id}/media|上傳影像片段|P1|
+|POST|/sos|建立求救並通知全部「已同意」的聯絡人（30 分鐘未 resolve 自動過期）|P1|
+|POST|/sos/{id}/media|上傳影像片段（伺服器固定保留 30 天）|P1|
 |POST|/sos/{id}/locations|持續更新位置（聯絡人端地圖的資料來源）|P1|
 |POST|/sos/{id}/resolve|回報平安，結束求救|P1|
 |POST|/sos/{id}/ack|聯絡人按「我知道了」（App 內，JWT）|P1|
@@ -124,7 +124,7 @@
 |GET|/receiver/{token}|網頁資料（定時更新位置）|P2|
 |POST|/receiver/{token}/ack|網頁按「我知道了」|P2|
 |POST|/invitations/{token}/accept|同意成為聯絡人（需註冊登入，同意後 consent_status 改為 accepted；過期回 410，狀態改 expired）|P1|
-|WS|/ws|WebSocket，處理即時資料（App 與網頁共用；連線以 query string 帶憑證 `?token=`，App 帶 JWT、網頁帶 `view_token`，後端驗證後綁定可推送範圍）|P1|
+|WS|/ws|WebSocket，處理即時資料（App 與網頁共用；連線以 query string 帶憑證 `?token=`，App 帶 JWT、網頁帶 `view_token`，後端驗證後綁定可推送範圍；JWT 僅連線時驗證一次，不因過期中斷，求救結束由後端主動斷線）|P1|
 
 <br>
 

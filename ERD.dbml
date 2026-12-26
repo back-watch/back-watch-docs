@@ -129,7 +129,7 @@ Table sos_events [headercolor: #7ED3B5] {
   longitude float
   occurred_at timestamp
   resolved_at timestamp
-  expires_at timestamp
+  expires_at timestamp [note: '30 分鐘未 resolve 自動過期']
   called_110_at timestamp [note: '記錄已撥打 110 的時間，可空']
 }
 
@@ -146,7 +146,7 @@ Table sos_media [headercolor: #7ED3B5] {
   sos_event_id integer [not null, ref: > sos_events.id]
   file_path varchar
   duration_sec integer
-  expires_at timestamp
+  expires_at timestamp [note: '上傳後固定保留 30 天，到期自動刪（與 RPI 保存時間設定無關）']
 }
 
 Table notifications [headercolor: #7ED3B5] {
