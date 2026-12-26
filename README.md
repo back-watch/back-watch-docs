@@ -7,6 +7,8 @@
 |back-watch-service|後端伺服器&後台|
 |back-watch-program|存放各code 的地方，例如rpi要用的code、腳本|
 
+**畫面設計（Figma）**：https://www.figma.com/design/TCALoVYHz38wr6ui36B7GV/%E5%B0%88%E9%A1%8C%E7%95%AB%E9%9D%A2?node-id=0-1
+
 <br>
 
 # git commit 提交慣例

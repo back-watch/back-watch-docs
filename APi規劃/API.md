@@ -2,11 +2,12 @@
 
 建議初版，待組內確認
 
-- 7 組 • 共 50 支 • P1 33 支
+- 7 組 • 共 51 支 • P1 32 支
 - 技術：Django REST Framework + JWT
-- 路徑前綴一律為 `/api/v1`（聯絡人網頁 `/r/{token}` 除外）
+- 路徑前綴一律為 `/api/v1`（聯絡人接收端 `/r/{token}`、`/receiver/{token}`、`/ws`、`/invitations/{token}/accept` 除外）
 - 推播：只做 App（Android），使用 **FCM**；一個帳號可綁定多個 token（多台裝置），與 `/me/devices` 的 RPI 裝置無關
 - 緊急聯絡人**只收註冊使用者**（純 FCM，不發簡訊）；真名／電話 JOIN `users`，聯絡人表不另存
+- 聯絡人端**以 App 為主**（點推播 deep link 開 App 畫面）；`/r/{token}` 網頁為 P2 備援（大螢幕分享、借用他人手機時用）
 
 <br>
 
@@ -61,8 +62,8 @@
 |POST|/me/push-tokens|登記 FCM 推播 token（以 token upsert，綁定登入 session；回應含 id）|P1|
 |POST|/me/deletion-request|申請註銷帳號|P1|
 |GET, PUT|/me/health|健康資訊（血型、病史、過敏）|P2|
-|GET|/me/contacts|列出緊急聯絡人|P1|
-|POST|/me/contacts|以電話搜尋註冊使用者新增（超出即回 409）|P1|
+|GET|/me/contacts|列出緊急聯絡人（含 consent_status，App 顯示待同意/已同意）|P1|
+|POST|/me/contacts|以電話搜尋註冊使用者新增（超過 5 位回 409）|P1|
 |PATCH, DELETE|/me/contacts/{id}|修改／刪除聯絡人|P1|
 |POST|/me/contacts/{id}/invite|發送邀請推播（FCM），等對方同意|P1|
 |POST|/me/contacts/{id}/test|發送測試通知|P2|
@@ -83,31 +84,32 @@
 
 # 4. SOS 求救
 
-7 支 | P1 4 支 | App 畫面 e
+8 支 | P1 6 支 | App 畫面 e
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
-|POST|/sos|建立求救並通知全部聯絡人|P1|
+|POST|/sos|建立求救並通知全部「已同意」的聯絡人|P1|
 |POST|/sos/{id}/media|上傳影像片段|P1|
-|POST|/sos/{id}/locations|持續更新位置|P2|
+|POST|/sos/{id}/locations|持續更新位置（聯絡人端地圖的資料來源）|P1|
 |POST|/sos/{id}/resolve|回報平安，結束求救|P1|
+|POST|/sos/{id}/ack|聯絡人按「我知道了」（App 內，JWT）|P1|
 |POST|/sos/{id}/call-110|記錄已撥打 110|P2|
-|GET|/sos/{id}|求救與每人送達狀態|P1|
+|GET|/sos/{id}|求救與每人送達狀態（本人與其聯絡人均可讀）|P1|
 |GET|/me/sos|求救歷史|P2|
 
 <br>
 
 # 5. 聯絡人接收端
 
-5 支 | P1 5 支 | 網頁連結（除 accept 外不用登入）
+5 支 | P1 2 支 | 主力在 App 端（共用第 4 節 API）；本節網頁路徑為 P2 備援，不用登入（accept 除外）
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
-|GET|/r/{token}|聯絡人網頁：地圖、影像、回報|P1|
-|GET|/receiver/{token}|網頁資料（定時更新位置）|P1|
-|POST|/receiver/{token}/ack|按「我知道了」|P1|
-|POST|/invitations/{token}/accept|同意成為聯絡人（需註冊登入，同意後寫入 linked_user_id）|P1|
-|WS|/ws|WebSocket，處理即時資料|P1|
+|GET|/r/{token}|聯絡人網頁：地圖、影像、回報（備援）|P2|
+|GET|/receiver/{token}|網頁資料（定時更新位置）|P2|
+|POST|/receiver/{token}/ack|網頁按「我知道了」|P2|
+|POST|/invitations/{token}/accept|同意成為聯絡人（需註冊登入，同意後 consent_status 改為 accepted）|P1|
+|WS|/ws|WebSocket，處理即時資料（App 與網頁共用）|P1|
 
 <br>
 
