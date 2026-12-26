@@ -9,6 +9,8 @@
 
 **畫面設計（Figma）**：https://www.figma.com/design/TCALoVYHz38wr6ui36B7GV/%E5%B0%88%E9%A1%8C%E7%95%AB%E9%9D%A2?node-id=0-1
 
+**ERD 圖（dbdiagram）**：https://dbdiagram.io/d/back-warch-6b2e8780555b7e4987769507（原始檔 `ERD.dbml`）
+
 <br>
 
 # git commit 提交慣例

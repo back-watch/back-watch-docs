@@ -1,5 +1,6 @@
 // 隨行之眼 ERD（dbdiagram.io 格式）
-// 貼到 https://dbdiagram.io/d 即可產生圖
+// 線上圖：https://dbdiagram.io/d/back-warch-6b2e8780555b7e4987769507
+// 貼到 https://dbdiagram.io/d 即可產生圖（更新後記得同步到上面的線上圖）
 // 使用者是核心，每次求救對每位聯絡人各記一筆通知
 // 分叉端=多（1 對多）；虛線表待定
 // 推播：只做 App（Android）＋ FCM，不發簡訊；緊急聯絡人必須是註冊使用者
