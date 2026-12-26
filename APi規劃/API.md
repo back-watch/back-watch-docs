@@ -20,6 +20,20 @@
 5. 登出 `POST /auth/logout` 時，後端自動清除本次登入 session 對應的推播 token（只刪這支手機，其他裝置不受影響）
 6. FCM 回傳 token 失效（`NotRegistered`）時，後端自動刪除該筆 token
 
+### 推播 payload（SOS 通知）
+
+| 欄位 | 內容 | 範例 |
+|:---|:---|:---|
+| `title` | 誰求救 | `{姓名} 發出求救` |
+| `body` | 時間／狀態 | `12/26 23:40 · 已通知全部聯絡人` |
+| `sos_id` | 求救事件 id（必帶） | `42` |
+| `deep_link` | 點通知開啟的 App 畫面 | `app://sos/42` |
+| `web_fallback` | 網頁備援連結（P2，有做才帶） | `/r/{view_token}` |
+
+- App 收到推播 → 依 `deep_link` 開啟聯絡人端畫面 → 呼叫 `GET /sos/{id}` 拉資料
+- `sos_id` 必帶；`deep_link` 的路由格式需與 `back-watch-APP` 對齊
+- 測試通知、邀請推播的 payload 簡化，只帶 `title`、`body` 與對應 deep link
+
 |圖例|說明|
 |:---|---|
 |GET|查詢|
@@ -42,9 +56,9 @@
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
-|POST|/auth/register|註冊帳號|P1|
+|POST|/auth/register|註冊帳號（需蒐集 phone，供緊急聯絡人搜尋）|P1|
 |POST|/auth/login|登入，取得 token|P1|
-|POST|/auth/refresh|換新的 access token|P1|
+|POST|/auth/refresh|換新的 access token（沿用原 session id，不得重新產生，否則登出會刪不到推播 token）|P1|
 |POST|/auth/logout|登出，同時清除本次登入裝置的推播 token|P1|
 |POST|/auth/password/forgot|忘記密碼|P2|
 |POST|/auth/password/reset|重設密碼|P2|
@@ -65,20 +79,21 @@
 |GET|/me/contacts|列出緊急聯絡人（含 consent_status，App 顯示待同意/已同意）|P1|
 |POST|/me/contacts|以電話搜尋註冊使用者新增（超過 5 位回 409）|P1|
 |PATCH, DELETE|/me/contacts/{id}|修改／刪除聯絡人|P1|
-|POST|/me/contacts/{id}/invite|發送邀請推播（FCM），等對方同意|P1|
+|POST|/me/contacts/{id}/invite|發送邀請推播（FCM），等對方同意（有效期限見 invite_expires_at，過期需重發）|P1|
 |POST|/me/contacts/{id}/test|發送測試通知|P2|
 
 <br>
 
 # 3. 穿戴裝置與狀態回報
 
-3 支 | P1 2 支
+4 支 | P1 2 支
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
 |POST|/me/devices|用序號綁定裝置|P1|
 |GET|/me/devices|列出已綁定裝置|P1|
 |DELETE|/me/devices/{id}|解除綁定|P2|
+|POST|/me/devices/{id}/status-logs|上傳裝置狀態歷程|P2|
 
 <br>
 
@@ -108,21 +123,20 @@
 |GET|/r/{token}|聯絡人網頁：地圖、影像、回報（備援）|P2|
 |GET|/receiver/{token}|網頁資料（定時更新位置）|P2|
 |POST|/receiver/{token}/ack|網頁按「我知道了」|P2|
-|POST|/invitations/{token}/accept|同意成為聯絡人（需註冊登入，同意後 consent_status 改為 accepted）|P1|
-|WS|/ws|WebSocket，處理即時資料（App 與網頁共用）|P1|
+|POST|/invitations/{token}/accept|同意成為聯絡人（需註冊登入，同意後 consent_status 改為 accepted；過期回 410，狀態改 expired）|P1|
+|WS|/ws|WebSocket，處理即時資料（App 與網頁共用；連線以 query string 帶憑證 `?token=`，App 帶 JWT、網頁帶 `view_token`，後端驗證後綁定可推送範圍）|P1|
 
 <br>
 
 # 6. 客服回饋與使用統計
 
-4 支 | P1 1 支
+3 支 | P1 1 支
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
 |POST|/feedback|送出問題回饋|P1|
 |GET|/me/feedback|查看回饋與客服回覆|P2|
 |POST|/analytics/events|批次上傳使用事件|P2|
-|POST|/me/devices/{id}/status-logs|上傳裝置狀態歷程|P2|
 
 <br>
 
