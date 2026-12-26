@@ -12,15 +12,14 @@ Enum user_status {
 }
 
 Enum sos_status {
-  triggered
-  acknowledged
-  resolved
+  triggered // 已觸發
+  resolved // 已解除（回報平安）
 }
 
 Enum notification_status {
   pending
   sent
-  viewed // 開啟聯絡人網頁
+  viewed // 開啟聯絡人端頁面（App/網頁）
   acked // 按「我知道了」
   failed
 }
@@ -78,7 +77,7 @@ Table emergency_contacts [headercolor: #4A90D9] {
   priority integer
   consent_status consent_status [default: 'pending']
   invite_token varchar [unique, note: '邀請 token，/invitations/{token}/accept 用，同意後作廢']
-  invite_expires_at timestamp
+  invite_expires_at timestamp [note: '邀請效期 7 天，過期 consent_status 改 expired']
 
   Note: '只收註冊使用者（純 FCM，無簡訊）；真名 JOIN users，不存 name/phone'
 }
@@ -164,11 +163,17 @@ Table notifications [headercolor: #7ED3B5] {
   Note: '每次求救對每位聯絡人各記一筆；發送路徑 contact.linked_user_id → push_tokens → FCM'
 }
 
+Enum deletion_status {
+  pending // 待處理
+  approved // 已同意
+  rejected // 已駁回
+}
+
 Table deletion_requests [headercolor: #9B9B9B] {
   id integer [pk, increment]
   user_id integer [not null, ref: > users.id, note: '申請人']
   reason varchar
-  status varchar [default: 'pending', note: 'pending=待處理 / approved=已同意 / rejected=已駁回']
+  status deletion_status [default: 'pending']
   processed_by integer [null, ref: > staff.id, note: '處理的管理員，可空']
   processed_at timestamp
   created_at timestamp

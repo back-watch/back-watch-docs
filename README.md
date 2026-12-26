@@ -41,4 +41,4 @@ refactor: XX function 改為 lambda 表示
 <br>
 
 # github push
-程式碼push 到遠端儲存庫，```嚴禁推到main 分支```，請新增新分支，名稱:```<type>/<功能>```，例: feat/新增CRUD。
+程式碼push 到遠端儲存庫，**文件類（back-watch-docs，type 為 `docs`）可直接推到 main**；其他程式碼專案 ```嚴禁推到main 分支```，請新增新分支，名稱:```<type>/<功能>```，例: feat/新增CRUD。

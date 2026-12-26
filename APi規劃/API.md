@@ -16,7 +16,7 @@
 1. App 登入取得 JWT（內含本次登入的 session id）
 2. App 啟動 → Firebase SDK 取得 FCM token
 3. `POST /me/push-tokens` 登記，後端以 token upsert，並綁定當前登入 session
-4. 後端發送通知（SOS、測試通知）：依聯絡人 `linked_user_id` 查其 `push_tokens`（所有裝置），以 FCM Admin SDK 發送
+4. 後端發送推播（SOS、測試通知、邀請推播）：依聯絡人 `linked_user_id` 查其 `push_tokens`（所有裝置），以 FCM Admin SDK 發送
 5. 登出 `POST /auth/logout` 時，後端自動清除本次登入 session 對應的推播 token（只刪這支手機，其他裝置不受影響）
 6. FCM 回傳 token 失效（`NotRegistered`）時，後端自動刪除該筆 token
 
@@ -25,7 +25,7 @@
 | 欄位 | 內容 | 範例 |
 |:---|:---|:---|
 | `title` | 誰求救 | `{姓名} 發出求救` |
-| `body` | 時間／狀態 | `12/26 23:40 · 已通知全部聯絡人` |
+| `body` | 時間／狀態 | `12/26 23:40 · 已通知全部已同意聯絡人` |
 | `sos_id` | 求救事件 id（必帶） | `42` |
 | `deep_link` | 點通知開啟的 App 畫面 | `app://sos/42` |
 | `web_fallback` | 網頁備援連結（P2，有做才帶） | `/r/{view_token}` |
@@ -79,7 +79,7 @@
 |GET|/me/contacts|列出緊急聯絡人（含 consent_status，App 顯示待同意/已同意）|P1|
 |POST|/me/contacts|以電話搜尋註冊使用者新增（超過 5 位回 409）|P1|
 |PATCH, DELETE|/me/contacts/{id}|修改／刪除聯絡人|P1|
-|POST|/me/contacts/{id}/invite|發送邀請推播（FCM），等對方同意（有效期限見 invite_expires_at，過期需重發）|P1|
+|POST|/me/contacts/{id}/invite|發送邀請推播（FCM），等對方同意（效期 7 天，過期需重發）|P1|
 |POST|/me/contacts/{id}/test|發送測試通知|P2|
 
 <br>
@@ -116,7 +116,7 @@
 
 # 5. 聯絡人接收端
 
-5 支 | P1 2 支 | 主力在 App 端（共用第 4 節 API）；本節網頁路徑為 P2 備援，不用登入（accept 除外）
+5 支 | P1 2 支 | 主力在 App 端（共用第 4 節 API）；本節網頁路徑為 P2 備援，不用登入（accept 除外）；`/r/{token}` 網頁以 Django 模板實作於 `back-watch-service`
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
