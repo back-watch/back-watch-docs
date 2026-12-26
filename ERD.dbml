@@ -2,7 +2,7 @@
 // 線上圖：https://dbdiagram.io/d/back-warch-6b2e8780555b7e4987769507
 // 貼到 https://dbdiagram.io/d 即可產生圖（更新後記得同步到上面的線上圖）
 // 使用者是核心，每次求救對每位聯絡人各記一筆通知
-// 分叉端=多（1 對多）；虛線表待定
+// 分叉端=多（1 對多）
 // 推播：只做 App（Android）＋ FCM，不發簡訊；緊急聯絡人必須是註冊使用者
 
 Enum user_status {
@@ -49,13 +49,14 @@ Table users [headercolor: #4A90D9] {
   Note: '使用者核心表'
 }
 
-// 待定：* = 加密儲存
-Table health_profiles [headercolor: #F5A623, note: '待定，* = 加密'] {
+// 個資考量：敏感健康資料第一版不加密，僅做權限控管（後台不開放）＋傳輸 HTTPS；
+// 欄位層加密列為後續版本（個資法第27條要求合理安全措施，非強制加密）
+Table health_profiles [headercolor: #F5A623, note: '第一版不加密，僅權限控管'] {
   id integer [pk, increment]
   user_id integer [unique, not null, ref: > users.id, note: '1:1']
-  blood_type varchar [note: '加密']
-  medical_history text [note: '加密']
-  allergies text [note: '加密']
+  blood_type varchar
+  medical_history text
+  allergies text
 }
 
 Table push_tokens [headercolor: #4A90D9] {
