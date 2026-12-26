@@ -1,0 +1,181 @@
+// 隨行之眼 ERD（dbdiagram.io 格式）
+// 貼到 https://dbdiagram.io/d 即可產生圖
+// 使用者是核心，每次求救對每位聯絡人各記一筆通知
+// 分叉端=多（1 對多）；虛線表待定
+// 推播：只做 App（Android）＋ FCM，不發簡訊；緊急聯絡人必須是註冊使用者
+
+Enum user_status {
+  active // 正常
+  suspended // 停用
+}
+
+Enum sos_status {
+  triggered
+  acknowledged
+  resolved
+}
+
+Enum notification_status {
+  pending
+  sent
+  viewed
+  failed
+}
+
+Table users [headercolor: #4A90D9] {
+  id integer [pk, increment]
+  email varchar
+  phone varchar
+  name varchar
+  status user_status [default: 'active']
+  created_at timestamp
+  last_seen_at timestamp
+
+  Note: '使用者核心表'
+}
+
+// 待定：* = 加密儲存
+Table health_profiles [headercolor: #F5A623, note: '待定，* = 加密'] {
+  id integer [pk, increment]
+  user_id integer [unique, not null, ref: > users.id, note: '1:1']
+  blood_type varchar [note: '加密']
+  medical_history text [note: '加密']
+  allergies text [note: '加密']
+}
+
+Table push_tokens [headercolor: #4A90D9] {
+  id integer [pk, increment]
+  user_id integer [not null, ref: > users.id]
+  platform varchar [note: 'android']
+  token varchar [unique, note: 'FCM token']
+  session_id varchar [note: '綁定登入 session，logout 時後端依此刪除']
+  last_seen_at timestamp
+
+  Note: '一帳號可多 token（多台手機）；與 devices 的 RPI 無關'
+}
+
+Table emergency_contacts [headercolor: #4A90D9] {
+  id integer [pk, increment]
+  user_id integer [not null, ref: > users.id, note: '清單主人']
+  linked_user_id integer [not null, ref: > users.id, note: '聯絡人本人帳號，發 FCM 靠它']
+  relation varchar
+  priority integer
+  consent_status varchar
+
+  Note: '只收註冊使用者（純 FCM，無簡訊）；真名 JOIN users，不存 name/phone'
+}
+
+Table devices [headercolor: #E8836B] {
+  id integer [pk, increment]
+  user_id integer [not null, ref: > users.id]
+  serial_no varchar [unique]
+  firmware_version varchar
+  last_battery_pct integer
+  last_reported_at timestamp
+
+  Note: 'RPI 穿戴裝置'
+}
+
+Table device_status_logs [headercolor: #E8836B] {
+  id integer [pk, increment]
+  device_id integer [not null, ref: > devices.id]
+  battery_pct integer
+  connection varchar
+  reported_at timestamp
+}
+
+Table app_events [headercolor: #E8836B] {
+  id integer [pk, increment]
+  user_id integer [not null, ref: > users.id]
+  event_type varchar
+  feature varchar
+  created_at timestamp
+}
+
+Table system_alerts [headercolor: #8E8E93] {
+  id integer [pk, increment]
+  type varchar
+  severity varchar
+  related_type varchar
+  related_id integer
+  status varchar
+  assigned_role varchar
+}
+
+Table sos_events [headercolor: #7ED3B5] {
+  id integer [pk, increment]
+  user_id integer [not null, ref: > users.id]
+  device_id integer [null, ref: > devices.id, note: '可空']
+  trigger varchar
+  status sos_status
+  latitude float
+  longitude float
+  occurred_at timestamp
+  resolved_at timestamp
+  expires_at timestamp
+}
+
+Table sos_locations [headercolor: #7ED3B5] {
+  id integer [pk, increment]
+  sos_event_id integer [not null, ref: > sos_events.id]
+  latitude float
+  longitude float
+  recorded_at timestamp
+}
+
+Table sos_media [headercolor: #7ED3B5] {
+  id integer [pk, increment]
+  sos_event_id integer [not null, ref: > sos_events.id]
+  file_path varchar
+  duration_sec integer
+  expires_at timestamp
+}
+
+Table notifications [headercolor: #7ED3B5] {
+  id integer [pk, increment]
+  sos_event_id integer [not null, ref: > sos_events.id]
+  contact_id integer [not null, ref: > emergency_contacts.id]
+  status notification_status
+  view_token varchar
+  retry_count integer [default: 0]
+  sent_at timestamp
+  read_at timestamp
+
+  Note: '每次求救對每位聯絡人各記一筆；發送路徑 contact.linked_user_id → push_tokens → FCM'
+}
+
+Table staff [headercolor: #9B9B9B] {
+  id integer [pk, increment]
+  username varchar [unique]
+  role varchar
+  is_active boolean [default: true]
+
+  Note: 'Django 內建帳號'
+}
+
+Table feedback [headercolor: #9B9B9B] {
+  id integer [pk, increment]
+  user_id integer [not null, ref: > users.id]
+  category varchar
+  content text
+  status varchar
+  created_at timestamp
+}
+
+Table feedback_replies [headercolor: #9B9B9B] {
+  id integer [pk, increment]
+  feedback_id integer [not null, ref: > feedback.id]
+  staff_id integer [not null, ref: > staff.id]
+  content text
+  created_at timestamp
+}
+
+Table audit_logs [headercolor: #9B9B9B] {
+  id integer [pk, increment]
+  staff_id integer [null, ref: > staff.id, note: '可空']
+  action varchar
+  target_type varchar
+  target_id integer
+  detail text
+  created_at timestamp
+}
