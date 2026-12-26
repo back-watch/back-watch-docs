@@ -6,6 +6,7 @@
 - 技術：Django REST Framework + JWT
 - 路徑前綴一律為 `/api/v1`（聯絡人網頁 `/r/{token}` 除外）
 - 推播：只做 App（Android），使用 **FCM**；一個帳號可綁定多個 token（多台裝置），與 `/me/devices` 的 RPI 裝置無關
+- 緊急聯絡人**只收註冊使用者**（純 FCM，不發簡訊）；真名／電話 JOIN `users`，聯絡人表不另存
 
 <br>
 
@@ -14,7 +15,7 @@
 1. App 登入取得 JWT（內含本次登入的 session id）
 2. App 啟動 → Firebase SDK 取得 FCM token
 3. `POST /me/push-tokens` 登記，後端以 token upsert，並綁定當前登入 session
-4. 後端發送通知（SOS、測試通知）時，向該 user 的**所有 token** 以 FCM Admin SDK 發送
+4. 後端發送通知（SOS、測試通知）：依聯絡人 `linked_user_id` 查其 `push_tokens`（所有裝置），以 FCM Admin SDK 發送
 5. 登出 `POST /auth/logout` 時，後端自動清除本次登入 session 對應的推播 token（只刪這支手機，其他裝置不受影響）
 6. FCM 回傳 token 失效（`NotRegistered`）時，後端自動刪除該筆 token
 
@@ -61,9 +62,9 @@
 |POST|/me/deletion-request|申請註銷帳號|P2|
 |GET, PUT|/me/health|健康資訊（血型、病史、過敏）|P2|
 |GET|/me/contacts|列出緊急聯絡人|P1|
-|POST|/me/contacts|新增，超過 5 位回 409|P1|
+|POST|/me/contacts|以電話搜尋註冊使用者新增（超出即回 409）|P1|
 |PATCH, DELETE|/me/contacts/{id}|修改／刪除聯絡人|P1|
-|POST|/me/contacts/{id}/invite|邀請聯絡人確認|P1|
+|POST|/me/contacts/{id}/invite|發送邀請推播（FCM），等對方同意|P1|
 |POST|/me/contacts/{id}/test|發送測試通知|P2|
 
 <br>
@@ -98,14 +99,14 @@
 
 # 5. 聯絡人接收端
 
-5 支 | P1 5 支 | 網頁連結，不用登入
+5 支 | P1 5 支 | 網頁連結（除 accept 外不用登入）
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
 |GET|/r/{token}|聯絡人網頁：地圖、影像、回報|P1|
 |GET|/receiver/{token}|網頁資料（定時更新位置）|P1|
 |POST|/receiver/{token}/ack|按「我知道了」|P1|
-|POST|/invitations/{token}/accept|同意成為聯絡人|P1|
+|POST|/invitations/{token}/accept|同意成為聯絡人（需註冊登入，同意後寫入 linked_user_id）|P1|
 |WS|/ws|WebSocket，處理即時資料|P1|
 
 <br>
