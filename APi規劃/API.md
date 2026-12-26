@@ -2,7 +2,7 @@
 
 建議初版，待組內確認
 
-- 7 組 • 共 51 支 • P1 32 支
+- 7 組 • 共 52 支 • P1 32 支
 - 技術：Django REST Framework + JWT
 - 路徑前綴一律為 `/api/v1`（聯絡人接收端 `/r/{token}`、`/receiver/{token}`、`/ws`、`/invitations/{token}/accept` 除外）
 - 推播：只做 App（Android），使用 **FCM**；一個帳號可綁定多個 token（多台裝置），與 `/me/devices` 的 RPI 裝置無關
@@ -67,18 +67,19 @@
 
 # 2. 個人資料與緊急聯絡人
 
-10 支 | P1 8 支 | App 畫面 f
+11 支 | P1 8 支 | App 畫面 f
 
 |方法|路徑|說明|優先級|
 |:---|---|---|:---:|
 |GET, PATCH|/me|查看／修改自己的資料|P1|
 |GET|/me/push-tokens|列出推播 token（不含 token 本體）|P1|
 |POST|/me/push-tokens|登記 FCM 推播 token（以 token upsert，綁定登入 session；回應含 id）|P1|
-|POST|/me/deletion-request|申請註銷帳號|P1|
+|POST|/me/deletion-request|申請註銷帳號（進入 7 天冷靜期；期間帳號狀態保持正常，可撤回）|P1|
+|DELETE|/me/deletion-request|撤回註銷申請（冷靜期 7 天內、status 為 pending 時可撤）|P2|
 |GET, PUT|/me/health|健康資訊（血型、病史、過敏）|P2|
-|GET|/me/contacts|列出緊急聯絡人（含 consent_status，App 顯示待同意/已同意）|P1|
-|POST|/me/contacts|以電話搜尋註冊使用者新增（超過 5 位回 409）|P1|
-|PATCH, DELETE|/me/contacts/{id}|修改／刪除聯絡人|P1|
+|GET|/me/contacts|列出緊急聯絡人（含 consent_status，App 顯示待同意/已同意；已註銷帳號顯示為「已註銷帳號」）|P1|
+|POST|/me/contacts|以電話搜尋註冊使用者新增（只計有效聯絡人：未移除且帳號 status=active；超過 5 位回 409）|P1|
+|PATCH, DELETE|/me/contacts/{id}|修改／移除聯絡人（軟移除，歷史求救記錄保留）|P1|
 |POST|/me/contacts/{id}/invite|發送邀請推播（FCM），等對方同意（效期 7 天，過期需重發）|P1|
 |POST|/me/contacts/{id}/test|發送測試通知（限已同意的聯絡人，否則 403）|P2|
 

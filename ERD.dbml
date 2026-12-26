@@ -78,6 +78,7 @@ Table emergency_contacts [headercolor: #4A90D9] {
   consent_status consent_status [default: 'pending']
   invite_token varchar [unique, note: '邀請 token，/invitations/{token}/accept 用，同意後作廢']
   invite_expires_at timestamp [note: '邀請效期 7 天，過期 consent_status 改 expired']
+  removed_at timestamp [note: '軟移除；NULL=有效，計數與發送只算 NULL 且帳號 active，歷史通知保留']
 
   Note: '只收註冊使用者（純 FCM，無簡訊）；真名 JOIN users，不存 name/phone'
 }
@@ -164,9 +165,10 @@ Table notifications [headercolor: #7ED3B5] {
 }
 
 Enum deletion_status {
-  pending // 待處理
+  pending // 待處理（冷靜期內可撤回）
   approved // 已同意
   rejected // 已駁回
+  cancelled // 使用者自行撤回
 }
 
 Table deletion_requests [headercolor: #9B9B9B] {
@@ -178,7 +180,7 @@ Table deletion_requests [headercolor: #9B9B9B] {
   processed_at timestamp
   created_at timestamp
 
-  Note: '帳號註銷申請；同意後才真正停用/刪除帳號（冷靜期＋管理員審核）'
+  Note: '帳號註銷申請；冷靜期 7 天，期間 users.status 保持 active（不得預先停用，否則撤回後會突破聯絡人 5 位上限），使用者可自行撤回（DELETE /me/deletion-request）；期滿或管理員同意後才軟刪（users.status=deleted），保存期滿匿名化、保留列不破 FK'
 }
 
 Table staff [headercolor: #9B9B9B] {
