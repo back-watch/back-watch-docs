@@ -63,6 +63,9 @@
 |POST|/auth/password/forgot|忘記密碼|P2|
 |POST|/auth/password/reset|重設密碼|P2|
 
+- **Email、電話不可重複**：與未註銷的帳號（含停用、註銷冷靜期中）重複時不可註冊；已註銷（`deleted`）的帳號不佔用，可重新註冊為新帳號
+- 同一 Email／電話可能同時有已註銷的舊帳號，登入與搜尋聯絡人時需排除 `status=deleted`
+
 <br>
 
 # 2. 個人資料與緊急聯絡人
@@ -96,6 +99,9 @@
 |DELETE|/me/devices/{id}|解除綁定|P2|
 |POST|/me/devices/{id}/status-logs|上傳裝置狀態歷程|P2|
 
+- **解除綁定為軟刪除**：填入 `devices.removed_at`，狀態歷程與求救紀錄保留；列出裝置時只列 `removed_at` 為 NULL 的裝置
+- **序號不可重複只限綁定中的裝置**：解除綁定後，同一序號可重新綁定
+
 <br>
 
 # 4. SOS 求救
@@ -112,6 +118,9 @@
 |POST|/sos/{id}/call-110|記錄已撥打 110|P2|
 |GET|/sos/{id}|求救與每人送達狀態（本人與其聯絡人均可讀）|P1|
 |GET|/me/sos|求救歷史|P2|
+
+- **30 分鐘過期**：建立求救時 `expires_at` 設為發生後 30 分鐘；未 resolve 且超過 `expires_at` 即為過期
+- 過期不會改變 `status`（仍為 `triggered`），是否過期一律以 `expires_at` 判斷，不可只看 `status`
 
 <br>
 
