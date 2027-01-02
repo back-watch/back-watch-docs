@@ -60,11 +60,53 @@
 |POST|/auth/login|登入，取得 token|P1|
 |POST|/auth/refresh|換新的 access token（沿用原 session id，不得重新產生，否則登出會刪不到推播 token）|P1|
 |POST|/auth/logout|登出，同時清除本次登入裝置的推播 token|P1|
-|POST|/auth/password/forgot|忘記密碼|P2|
-|POST|/auth/password/reset|重設密碼|P2|
+|POST|/auth/password/forgot|忘記密碼，寄送 6 位數驗證碼到 Email|P2|
+|POST|/auth/password/reset|以驗證碼重設密碼，重設後所有裝置需重新登入|P2|
 
 - **Email、電話不可重複**：與未註銷的帳號（含停用、註銷冷靜期中）重複時不可註冊；已註銷（`deleted`）的帳號不佔用，可重新註冊為新帳號
 - 同一 Email／電話可能同時有已註銷的舊帳號，登入與搜尋聯絡人時需排除 `status=deleted`
+
+### 請求與回應
+
+路徑結尾不加斜線，內容為 JSON。需登入的 API 帶標頭 `Authorization: Bearer <access>`。
+
+|路徑|傳入|成功回應|
+|:---|:---|:---|
+|/auth/register|`email`、`phone`、`name`、`password`|201，使用者資料（不含 token，需再登入）|
+|/auth/login|`account`（Email 或手機號碼）、`password`|200，`access`、`refresh`、`user`|
+|/auth/refresh|`refresh`|200，`access`|
+|/auth/logout|（需登入，不用傳內容）|204|
+|/auth/password/forgot|`email`|204|
+|/auth/password/reset|`email`、`code`、`password`（新密碼）|204|
+
+使用者資料欄位：`id`、`email`、`phone`、`name`、`created_at`
+
+|狀態碼|情況|回應內容|
+|:---:|:---|:---|
+|400|欄位錯誤（格式、重複註冊、密碼太弱）|`{"欄位名": ["錯誤訊息"]}`|
+|400|驗證碼錯誤或已失效|`detail`、`code: invalid_code`|
+|401|帳號或密碼錯誤|`detail`、`code: invalid_credentials`|
+|401|登入已失效（已登出、重設過密碼、帳號已註銷）|`detail`、`code: session_invalid`|
+|401|使用中帳號被停用|`detail`、`code: account_suspended`|
+|401|token 無效或過期|`detail`、`code: token_not_valid`|
+|403|登入時帳號已停用（密碼正確才會回）|`detail`、`code: account_suspended`|
+|429|嘗試次數過多|`detail`，標頭 `Retry-After` 為需等待的秒數|
+
+### 功能說明
+
+- **手機號碼**：接受 `09xxxxxxxx` 與 `+8869xxxxxxxx`（可含空白或 `-`），一律存成 `09xxxxxxxx`；Email 一律轉小寫
+- **密碼規則**：8～128 字元，不可全為數字、不可為常見密碼、不可與 Email 太相似
+- **token 效期**：access 15 分鐘、refresh 30 天（refresh 不會延長，30 天後需重新登入）。access 過期時 App 先呼叫 `/auth/refresh`；refresh 也回 401 才導回登入頁
+- **session**：每次登入新增一筆 `login_sessions`，其 id 即 JWT 內的 `sid`，也是 `push_tokens.session_id`。登出後該次登入的 access、refresh 立即失效
+- **停用／註銷**：已發出的 token 立即失效，不必等到過期
+- **忘記密碼**
+  - 不論帳號是否存在、是否停用，一律回 204；App 顯示「若此 Email 已註冊，將收到驗證碼」
+  - 只寄給狀態正常的帳號；寄信失敗也回 204，錯誤記在伺服器 log
+  - 驗證碼效期 10 分鐘、只能用一次、只有最新一組有效，輸入錯誤 5 次即作廢
+  - 同一帳號 60 秒內不重寄、每小時最多 5 封（App 的重寄按鈕請倒數 60 秒）
+- **重設密碼**：成功後該帳號所有裝置登出，推播 token 一併清除。**重新登入並登記推播 token 前，這個帳號收不到別人的求救通知**，App 重設完成後應引導使用者立刻登入
+- **限流（同一 IP）**：登入、重設密碼各每分鐘 10 次；註冊、忘記密碼各每小時 20 次
+- **寄信設定**：後端 `.env` 需設定 `EMAIL_HOST` 等 SMTP 資料才會真的寄信，未設定時信件只印在後端終端機
 
 <br>
 

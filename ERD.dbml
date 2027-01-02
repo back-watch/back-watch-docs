@@ -41,6 +41,7 @@ Table users [headercolor: #4A90D9] {
   id integer [pk, increment]
   email varchar
   phone varchar
+  password varchar [note: '只存雜湊']
   name varchar
   status user_status [default: 'active']
   created_at timestamp
@@ -68,6 +69,27 @@ Table push_tokens [headercolor: #4A90D9] {
   last_seen_at timestamp
 
   Note: '一帳號可多 token（多台手機）；與 devices 的 RPI 無關'
+}
+
+Table login_sessions [headercolor: #4A90D9] {
+  id uuid [pk, note: 'JWT 的 sid，push_tokens.session_id 也存此值']
+  user_id integer [not null, ref: > users.id]
+  created_at timestamp
+  revoked_at timestamp [note: 'NULL=登入中；登出或重設密碼時填入，該次登入的 token 立即失效']
+
+  Note: 'App 的一次登入，一帳號可同時多筆（多台手機）'
+}
+
+Table password_reset_codes [headercolor: #4A90D9] {
+  id integer [pk, increment]
+  user_id integer [not null, ref: > users.id]
+  code_hash varchar [note: '6 位數驗證碼的雜湊']
+  attempts integer [default: 0, note: '最多 5 次']
+  created_at timestamp
+  expires_at timestamp [note: '建立後 10 分鐘']
+  used_at timestamp [note: 'NULL=未使用']
+
+  Note: '忘記密碼驗證碼，寄到 Email；只有最新一筆有效'
 }
 
 Table emergency_contacts [headercolor: #4A90D9] {
